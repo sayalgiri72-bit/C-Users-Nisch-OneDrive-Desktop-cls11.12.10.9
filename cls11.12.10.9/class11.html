@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Class 11 Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="/config.js"></script>
+  <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
+</head>
+<body class="light">
+  <nav class="navbar">
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li class="dropdown">
+        <a href="#" class="dropdown-trigger">Class</a>
+        <ul class="dropdown-menu">
+          <li><a href="class9.html">Class 9</a></li>
+          <li><a href="class10.html">Class 10</a></li>
+          <li><a href="class11.html">Class 11</a></li>
+          <li><a href="class12.html">Class 12</a></li>
+        </ul>
+      </li>
+    </ul>
+    <div class="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <label class="theme-switch" aria-label="Toggle dark/light mode">
+      <input type="checkbox" id="theme-toggle" />
+      <span class="slider">
+        <span class="label light-label">Light</span>
+        <span class="label dark-label">Dark</span>
+        <span class="knob"></span>
+      </span>
+    </label>
+  </nav>
+
+  <main class="center-container">
+    <section class="hero small-hero class-hero">
+      <div class="class-layout">
+        <div class="hero-content">
+          <h1 class="hero-title">Class 11 <span class="brand">Notes</span></h1>
+          <p class="hero-sub">Study resources and uploaded files for Class 11.</p>
+          <button class="glow-btn">Welcome to Class 11 Notes</button>
+        </div>
+        <aside class="class-files-panel">
+          <h2 class="class-files-title">Class 11 uploads</h2>
+          <div class="subject-grid">
+            <section class="subject-box">
+              <h3 class="subject-title">Subject 1</h3>
+              <p id="meta-class11-subject1" class="subject-meta">0/4 files</p>
+              <ul data-class-files-list="1" data-category="class11_subject1" data-meta-target="meta-class11-subject1" class="class-files-list">
+                <li>Loading files...</li>
+              </ul>
+            </section>
+            <section class="subject-box">
+              <h3 class="subject-title">Subject 2</h3>
+              <p id="meta-class11-subject2" class="subject-meta">0/4 files</p>
+              <ul data-class-files-list="1" data-category="class11_subject2" data-meta-target="meta-class11-subject2" class="class-files-list">
+                <li>Loading files...</li>
+              </ul>
+            </section>
+            <section class="subject-box">
+              <h3 class="subject-title">Subject 3</h3>
+              <p id="meta-class11-subject3" class="subject-meta">0/4 files</p>
+              <ul data-class-files-list="1" data-category="class11_subject3" data-meta-target="meta-class11-subject3" class="class-files-list">
+                <li>Loading files...</li>
+              </ul>
+            </section>
+            <section class="subject-box">
+              <h3 class="subject-title">Subject 4</h3>
+              <p id="meta-class11-subject4" class="subject-meta">0/4 files</p>
+              <ul data-class-files-list="1" data-category="class11_subject4" data-meta-target="meta-class11-subject4" class="class-files-list">
+                <li>Loading files...</li>
+              </ul>
+            </section>
+          </div>
+          <button id="refresh-class-files" class="quote-btn">Refresh</button>
+        </aside>
+      </div>
+      <div class="preview-card class-preview">
+        <div class="preview-header">
+          <h2 style="margin:0;">Preview</h2>
+          <button id="clear-class-preview" class="quote-btn" style="display:none;">Clear</button>
+        </div>
+        <div id="class-preview" class="preview-container">
+          <div class="preview-empty">Select a file to preview.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

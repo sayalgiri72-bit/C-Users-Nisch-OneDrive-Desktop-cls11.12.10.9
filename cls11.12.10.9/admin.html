@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin - Upload & Manage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+  <script src="/config.js"></script>
+  <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
+  <style id="admin-auth-gate-style">
+    body.admin-page.admin-auth-pending {
+      opacity: 0;
+      visibility: hidden;
+    }
+  </style>
+  <script>
+    (function () {
+      if (window.location.protocol === 'file:') return;
+      var loginPath = (window.APP_CONFIG && window.APP_CONFIG.LOGIN_PATH) || '/mylogin';
+      var verified = sessionStorage.getItem('admin_tab_verified') === '1';
+      if (!verified) {
+        window.location.replace(loginPath);
+        return;
+      }
+    })();
+  </script>
+</head>
+<body class="light admin-page">
+  <div class="admin-bg-shape admin-bg-shape-1" aria-hidden="true"></div>
+  <div class="admin-bg-shape admin-bg-shape-2" aria-hidden="true"></div>
+  <nav class="navbar">
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li class="dropdown">
+        <a href="#" class="dropdown-trigger">Class</a>
+        <ul class="dropdown-menu">
+          <li><a href="class9.html">Class 9</a></li>
+          <li><a href="class10.html">Class 10</a></li>
+          <li><a href="class11.html">Class 11</a></li>
+          <li><a href="class12.html">Class 12</a></li>
+        </ul>
+      </li>
+    </ul>
+
+    <div class="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <label class="theme-switch" aria-label="Toggle dark/light mode">
+      <input type="checkbox" id="theme-toggle" />
+      <span class="slider">
+        <span class="label light-label">Light</span>
+        <span class="label dark-label">Dark</span>
+        <span class="knob"></span>
+      </span>
+    </label>
+  </nav>
+
+  <main class="admin-container">
+    <section class="admin-hero">
+      <div class="admin-hero-copy">
+        <p class="admin-eyebrow">Control Center</p>
+        <h1 class="admin-hero-title">Admin Workspace</h1>
+        <p class="admin-hero-sub">Upload, organize, and recover class materials with fast controls and live status.</p>
+      </div>
+      <div class="admin-hero-actions">
+        <div id="auth-status" class="admin-status signed-out">Not signed in</div>
+        <button id="refresh-btn" class="admin-btn secondary">Refresh Data</button>
+      </div>
+    </section>
+
+    <section class="admin-kpi-grid">
+      <article class="admin-kpi-card">
+        <p class="admin-kpi-label">Total Files</p>
+        <p id="kpi-total-files" class="admin-kpi-value">0</p>
+      </article>
+      <article class="admin-kpi-card">
+        <p class="admin-kpi-label">Recycle Bin</p>
+        <p id="kpi-trash-files" class="admin-kpi-value">0</p>
+      </article>
+      <article class="admin-kpi-card">
+        <p class="admin-kpi-label">Last Sync</p>
+        <p id="kpi-last-sync" class="admin-kpi-value admin-kpi-small">Waiting</p>
+      </article>
+      <article class="admin-kpi-card">
+        <p class="admin-kpi-label">Upload Lock</p>
+        <p id="kpi-upload-lock" class="admin-kpi-value admin-kpi-small">Locked</p>
+      </article>
+    </section>
+
+    <section class="admin-primary-grid">
+      <div class="admin-card admin-subject-names-card">
+        <div class="admin-card-head">
+          <h2 class="admin-card-title">Subject Names</h2>
+        </div>
+        <div class="admin-controls">
+          <div class="subject-names-top">
+            <label class="admin-label" for="subject-names-class">Select Class</label>
+            <select id="subject-names-class" class="admin-input">
+              <option value="class9">Class 9</option>
+              <option value="class10">Class 10</option>
+              <option value="class11">Class 11</option>
+              <option value="class12">Class 12</option>
+            </select>
+          </div>
+          <div class="subject-names-grid">
+            <div class="subject-name-item">
+              <label class="admin-label" for="name-subject1"><span class="subject-badge">1</span>Subject 1 Name</label>
+              <input id="name-subject1" class="admin-input" maxlength="60" />
+            </div>
+            <div class="subject-name-item">
+              <label class="admin-label" for="name-subject2"><span class="subject-badge">2</span>Subject 2 Name</label>
+              <input id="name-subject2" class="admin-input" maxlength="60" />
+            </div>
+            <div class="subject-name-item">
+              <label class="admin-label" for="name-subject3"><span class="subject-badge">3</span>Subject 3 Name</label>
+              <input id="name-subject3" class="admin-input" maxlength="60" />
+            </div>
+            <div class="subject-name-item">
+              <label class="admin-label" for="name-subject4"><span class="subject-badge">4</span>Subject 4 Name</label>
+              <input id="name-subject4" class="admin-input" maxlength="60" />
+            </div>
+          </div>
+          <div class="admin-inline-actions subject-names-actions">
+            <button id="save-subject-names" class="admin-btn">Save Names</button>
+          </div>
+          <div id="subject-names-msg" class="admin-note"></div>
+        </div>
+      </div>
+
+      <div class="admin-card admin-upload-card">
+        <div class="admin-card-head">
+          <h2 class="admin-card-title">Upload Files</h2>
+        </div>
+        <div class="admin-controls">
+          <label class="admin-label">Select Class</label>
+          <select id="class-select" class="admin-input">
+            <option value="class9">Class 9</option>
+            <option value="class10">Class 10</option>
+            <option value="class11">Class 11</option>
+            <option value="class12">Class 12</option>
+          </select>
+          <label class="admin-label">Select Subject</label>
+          <select id="subject-select" class="admin-input">
+            <option value="subject1">Subject 1</option>
+            <option value="subject2">Subject 2</option>
+            <option value="subject3">Subject 3</option>
+            <option value="subject4">Subject 4</option>
+          </select>
+          <div id="upload-target-chip" class="admin-target-chip">Target: Class 9 - Subject 1</div>
+          <label class="admin-label">Choose File (PDF, DOCX - up to 200MB, max 4 per subject)</label>
+          <input id="file-input" type="file" accept=".pdf,.docx" class="admin-input">
+          <button id="upload-btn" class="admin-btn success" style="display:none;">Upload File</button>
+          <div id="upload-msg" class="admin-note"></div>
+        </div>
+      </div>
+
+      <div class="admin-side-stack">
+        <div class="admin-card admin-auth-card">
+          <div class="admin-card-head">
+            <h2 class="admin-card-title">Authentication</h2>
+          </div>
+          <div class="admin-controls">
+            <label class="admin-label">Unlock Upload Now (current unlock password)</label>
+            <div class="admin-password-input-group">
+              <input id="admin-pass" type="password" placeholder="Use /login first" class="admin-input">
+              <button id="admin-show" class="admin-btn secondary admin-password-toggle">Show</button>
+            </div>
+            <div class="admin-action-row">
+              <button id="unlock-upload" class="admin-btn admin-unlock-btn">Unlock Upload</button>
+            </div>
+            <div id="auth-msg" class="admin-note"></div>
+          </div>
+        </div>
+
+        <div class="admin-card admin-trash-card">
+          <div class="admin-card-head">
+            <h2 class="admin-card-title">Recycle Bin</h2>
+            <div class="admin-inline-actions">
+              <button id="empty-trash" class="admin-btn danger">Delete All</button>
+            </div>
+          </div>
+          <p class="admin-trash-note">Items are retained for 7 days unless permanently deleted.</p>
+          <ul id="trash-ul" class="admin-file-list">
+            <li class="admin-list-empty">No deleted files</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-management-grid">
+      <div class="admin-card admin-files-card">
+        <div class="admin-card-head">
+          <h2 class="admin-card-title">Uploaded Files</h2>
+          <div class="admin-inline-actions">
+            <select id="files-class-filter" class="admin-input admin-files-filter">
+              <option value="class9">Class 9</option>
+              <option value="class10">Class 10</option>
+              <option value="class11">Class 11</option>
+              <option value="class12">Class 12</option>
+              <option value="all">All Classes</option>
+            </select>
+          </div>
+        </div>
+        <div id="files-sections" class="admin-file-sections"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
+
+  <script src="admin-rewire.js"></script>
+</body>
+</html>
+
+

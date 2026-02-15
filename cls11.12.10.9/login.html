@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+  <script src="/config.js"></script>
+</head>
+<body class="light login-page">
+  <div class="login-bg-shape login-bg-shape-1" aria-hidden="true"></div>
+  <div class="login-bg-shape login-bg-shape-2" aria-hidden="true"></div>
+  <main class="center-container">
+    <section class="hero small-hero login-hero">
+      <div class="hero-content login-content">
+        <p class="login-eyebrow">Secure Access</p>
+        <h1 class="hero-title login-title">Admin Login</h1>
+        <p class="hero-sub login-sub">Sign in to manage uploads and files.</p>
+
+        <div class="quote-card login-card" style="max-width:480px;">
+          <label for="login-user" class="login-label">Username</label>
+          <input id="login-user" class="login-input" placeholder="Enter username" autocomplete="username">
+
+          <label for="login-pass" class="login-label">Password</label>
+          <div class="login-pass-wrap">
+            <input id="login-pass" class="login-input" placeholder="Enter password" type="password" autocomplete="current-password">
+            <button id="login-show" class="quote-btn login-show-btn" type="button">Show</button>
+          </div>
+
+          <div class="login-actions">
+            <button id="login-btn" class="quote-btn login-primary-btn">Sign in</button>
+            <a href="/" class="quote-btn login-home-btn">Home</a>
+          </div>
+          <div id="login-msg" class="login-msg" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    if (window.location.protocol === 'file:') {
+      const fileName = window.location.pathname.split('/').pop() || '';
+      window.location.replace(`http://127.0.0.1:5000/${fileName}`);
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.unregister());
+      }).catch(() => {});
+    }
+    if ('caches' in window) {
+      caches.keys().then((keys) => {
+        keys.forEach((k) => caches.delete(k));
+      }).catch(() => {});
+    }
+    const API_BASE = (
+      (window.APP_CONFIG && window.APP_CONFIG.API_BASE) ||
+      (window.location.protocol === 'file:' ? 'http://127.0.0.1:5000' : window.location.origin)
+    ).replace(/\/+$/, '');
+    const ADMIN_PATH = (window.APP_CONFIG && window.APP_CONFIG.ADMIN_PATH) || '/admin';
+    const loginBtn = document.getElementById('login-btn');
+    const loginUser = document.getElementById('login-user');
+    const loginPass = document.getElementById('login-pass');
+    const loginMsg = document.getElementById('login-msg');
+    const loginCard = document.querySelector('.login-card');
+
+    document.body.classList.add('page-loaded');
+
+    function setMsg(text, type) {
+      loginMsg.textContent = text || '';
+      loginMsg.classList.remove('error', 'success');
+      if (type) loginMsg.classList.add(type);
+    }
+
+    function pulseError() {
+      if (!loginCard) return;
+      loginCard.classList.remove('login-shake');
+      void loginCard.offsetWidth;
+      loginCard.classList.add('login-shake');
+    }
+
+    async function loginNow() {
+      const user = ((document.getElementById('login-user') || {}).value || '').trim();
+      const pass = (document.getElementById('login-pass') || {}).value || '';
+      setMsg('');
+      if (!user || !pass) {
+        setMsg('Enter username and password', 'error');
+        pulseError();
+        return false;
+      }
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing in...';
+      try {
+        const res = await fetch(`${API_BASE}/api/login`, { method: 'POST', credentials: 'same-origin', headers: {'content-type':'application/json'}, body: JSON.stringify({ username: user, password: pass }) });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setMsg(j.error || 'Login failed', 'error');
+          pulseError();
+          return false;
+        }
+        if (j.ok) {
+          setMsg('Login successful. Redirecting...', 'success');
+          if (loginCard) loginCard.classList.add('login-success');
+          sessionStorage.setItem('admin_tab_verified', '1');
+          setTimeout(() => {
+            window.location.href = ADMIN_PATH;
+          }, 420);
+          return true;
+        }
+      } catch (err) {
+        setMsg('Login failed (network error)', 'error');
+        pulseError();
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Sign in';
+      }
+      return false;
+    }
+
+    loginBtn.addEventListener('click', loginNow);
+    [loginUser, loginPass].forEach((el) => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') loginNow();
+      });
+    });
+
+    // toggle for login password (already added to DOM)
+    document.getElementById('login-show').addEventListener('click', () => {
+      const p = document.getElementById('login-pass');
+      p.type = p.type === 'password' ? 'text' : 'password';
+      document.getElementById('login-show').textContent = p.type === 'password' ? 'Show' : 'Hide';
+    });
+  </script>
+</body>
+</html>
